@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Attendance Reports')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="d-flex flex-grow-1">
+    <div th:replace="~{fragments/layout :: sidebar}"></div>
+
+    <main class="main-content">
+        <div class="container-fluid">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h3 class="fw-bold mb-1"><i class="fas fa-file-excel text-success me-2"></i>Attendance Reports</h3>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0 small">
+                            <li class="breadcrumb-item"><a th:href="@{/dashboard}">Home</a></li>
+                            <li class="breadcrumb-item"><a th:href="@{/attendance}">Attendance</a></li>
+                            <li class="breadcrumb-item active">Reports</li>
+                        </ol>
+                    </nav>
+                </div>
+                <div>
+                    <a th:href="@{/reports/attendance/export(startDate=${startDate}, endDate=${endDate})}" class="btn btn-success">
+                        <i class="fas fa-file-csv me-1"></i> Export to CSV
+                    </a>
+                </div>
+            </div>
+
+            <!-- Report Table -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold">Consolidated Attendance Logs</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Date</th>
+                                    <th>Employee Code</th>
+                                    <th>Employee Name</th>
+                                    <th>Check In</th>
+                                    <th>Check Out</th>
+                                    <th>Working Hours</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="r : ${records.content}">
+                                    <td class="ps-4" th:text="${r.attendanceDate}">2026-01-01</td>
+                                    <td class="fw-semibold text-primary" th:text="${r.employeeCode}">TC-EMP-001</td>
+                                    <td th:text="${r.employeeName}">John Doe</td>
+                                    <td th:text="${r.checkInTime != null ? #temporals.format(r.checkInTime, 'HH:mm') : '-'}">09:00</td>
+                                    <td th:text="${r.checkOutTime != null ? #temporals.format(r.checkOutTime, 'HH:mm') : '-'}">18:00</td>
+                                    <td class="fw-bold" th:text="${r.workingHours != null ? r.workingHours + 'h' : '-'}">8.0h</td>
+                                    <td>
+                                        <span class="status-badge"
+                                              th:classappend="${r.status == 'PRESENT' ? 'status-active' : 'status-inactive'}"
+                                              th:text="${r.status}">PRESENT</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

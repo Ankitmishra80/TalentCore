@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Leave Management')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="d-flex flex-grow-1">
+    <div th:replace="~{fragments/layout :: sidebar}"></div>
+
+    <main class="main-content">
+        <div class="container-fluid">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h3 class="fw-bold mb-1"><i class="fas fa-calendar-check text-primary me-2"></i>Leave Management</h3>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0 small">
+                            <li class="breadcrumb-item"><a th:href="@{/dashboard}">Home</a></li>
+                            <li class="breadcrumb-item active">Leaves</li>
+                        </ol>
+                    </nav>
+                </div>
+                <div class="d-flex gap-2">
+                    <a th:href="@{/leaves/apply}" class="btn btn-primary">
+                        <i class="fas fa-plus-circle me-1"></i> Apply for Leave
+                    </a>
+                </div>
+            </div>
+
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <!-- Balances Row -->
+            <div class="row g-3 mb-4" th:if="${myBalances != null}">
+                <div class="col-md-12">
+                    <h6 class="fw-bold text-muted text-uppercase small">My Current Leave Balances</h6>
+                </div>
+                <div class="col-md-2" th:each="b : ${myBalances}">
+                    <div class="card p-3 shadow-sm border-top border-3 border-info">
+                        <div class="text-muted small fw-semibold" th:text="${b.leaveTypeName}">Casual Leave</div>
+                        <h4 class="fw-bold my-1 text-primary" th:text="${b.availableDays} + ' / ' + ${b.allocatedDays}">12</h4>
+                        <span class="small text-muted">days remaining</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Applications Table -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold">Leave Applications & Approval Workflow</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Employee</th>
+                                    <th>Leave Type</th>
+                                    <th>Start Date</th>
+                                    <th>End Date</th>
+                                    <th>Days</th>
+                                    <th>Reason</th>
+                                    <th>Status</th>
+                                    <th class="text-end pe-4">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="leave : ${leaves.content}">
+                                    <td class="ps-4">
+                                        <div class="fw-bold" th:text="${leave.employeeName}">Employee</div>
+                                        <div class="small text-muted" th:text="${leave.employeeCode}">Code</div>
+                                    </td>
+                                    <td><span class="badge bg-light text-dark border" th:text="${leave.leaveTypeName}">Casual Leave</span></td>
+                                    <td th:text="${leave.startDate}">2026-02-01</td>
+                                    <td th:text="${leave.endDate}">2026-02-03</td>
+                                    <td class="fw-bold text-primary" th:text="${leave.totalDays}">3.0</td>
+                                    <td class="small text-truncate" style="max-width: 200px;" th:text="${leave.reason}">Reason</td>
+                                    <td>
+                                        <span class="status-badge"
+                                              th:classappend="${leave.status == 'APPROVED' ? 'status-active' : (leave.status == 'PENDING' ? 'bg-warning text-dark' : 'status-inactive')}"
+                                              th:text="${leave.status}">PENDING</span>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <div class="btn-group btn-group-sm" th:if="${leave.status == 'PENDING'}">
+                                            <form th:action="@{/leaves/process/{id}(id=${leave.id})}" method="post" class="d-inline">
+                                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                                <input type="hidden" name="approve" value="true"/>
+                                                <button type="submit" class="btn btn-outline-success" title="Approve">
+                                                    <i class="fas fa-check"></i>
+                                                </button>
+                                            </form>
+                                            <form th:action="@{/leaves/process/{id}(id=${leave.id})}" method="post" class="d-inline">
+                                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                                <input type="hidden" name="approve" value="false"/>
+                                                <button type="submit" class="btn btn-outline-danger" title="Reject">
+                                                    <i class="fas fa-xmark"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(leaves.content)}">
+                                    <td colspan="8" class="text-center py-5 text-muted">
+                                        <i class="fas fa-mug-hot fa-3x mb-3 text-secondary"></i>
+                                        <h5>No Leave Applications</h5>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-white d-flex justify-content-between align-items-center py-3" th:if="${leaves.totalPages > 1}">
+                    <span class="small text-muted">
+                        Page <strong th:text="${leaves.pageNumber + 1}">1</strong> of <strong th:text="${leaves.totalPages}">1</strong>
+                    </span>
+                    <nav>
+                        <ul class="pagination pagination-sm mb-0">
+                            <li class="page-item" th:classappend="${leaves.first ? 'disabled' : ''}">
+                                <a class="page-link" th:href="@{/leaves(page=${currentPage - 1}, size=${pageSize}, status=${status})}">Previous</a>
+                            </li>
+                            <li class="page-item" th:classappend="${leaves.last ? 'disabled' : ''}">
+                                <a class="page-link" th:href="@{/leaves(page=${currentPage + 1}, size=${pageSize}, status=${status})}">Next</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

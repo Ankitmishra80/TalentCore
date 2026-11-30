@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Attendance Dashboard')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="d-flex flex-grow-1">
+    <div th:replace="~{fragments/layout :: sidebar}"></div>
+
+    <main class="main-content">
+        <div class="container-fluid">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h3 class="fw-bold mb-1"><i class="fas fa-clock text-primary me-2"></i>Attendance Tracking</h3>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0 small">
+                            <li class="breadcrumb-item"><a th:href="@{/dashboard}">Home</a></li>
+                            <li class="breadcrumb-item active">Attendance</li>
+                        </ol>
+                    </nav>
+                </div>
+                <div class="d-flex gap-2">
+                    <a th:href="@{/reports/attendance}" class="btn btn-outline-secondary">
+                        <i class="fas fa-file-export me-1"></i> Reports & Export
+                    </a>
+                </div>
+            </div>
+
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <!-- Quick Punch Clock Card -->
+            <div class="card mb-4 shadow-sm border-start border-4 border-primary">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-7">
+                            <h5 class="fw-bold mb-1"><i class="fas fa-fingerprint text-primary me-2"></i>Quick Swipe Terminal</h5>
+                            <p class="text-muted small mb-0">Record instant check-in / check-out timestamps with grace period and late calculation.</p>
+                        </div>
+                        <div class="col-md-5 d-flex gap-2 justify-content-end">
+                            <div class="input-group" style="max-width: 250px;">
+                                <select class="form-select form-select-sm" id="punchEmployeeSelect">
+                                    <option th:each="e : ${employees}" th:value="${e.id}" th:text="${e.fullName} + ' (' + ${e.employeeCode} + ')'"></option>
+                                </select>
+                            </div>
+                            <button type="button" class="btn btn-success btn-sm px-3" id="btnCheckIn">
+                                <i class="fas fa-arrow-right-to-bracket me-1"></i> In
+                            </button>
+                            <button type="button" class="btn btn-danger btn-sm px-3" id="btnCheckOut">
+                                <i class="fas fa-arrow-right-from-bracket me-1"></i> Out
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Controls -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-body">
+                    <form th:action="@{/attendance}" method="get" class="row g-3 align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold text-secondary">Start Date</label>
+                            <input type="date" class="form-control" name="startDate" th:value="${startDate}">
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold text-secondary">End Date</label>
+                            <input type="date" class="form-control" name="endDate" th:value="${endDate}">
+                        </div>
+
+                        <div class="col-md-2">
+                            <label class="form-label small fw-semibold text-secondary">Branch</label>
+                            <select class="form-select" name="branchId">
+                                <option value="">All Branches</option>
+                                <option th:each="b : ${branches}" th:value="${b.id}" th:text="${b.branchName}" th:selected="${branchId == b.id}"></option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-2">
+                            <label class="form-label small fw-semibold text-secondary">Status</label>
+                            <select class="form-select" name="status">
+                                <option value="all" th:selected="${status == 'all'}">All</option>
+                                <option value="PRESENT" th:selected="${status == 'PRESENT'}">Present</option>
+                                <option value="LATE" th:selected="${status == 'LATE'}">Late</option>
+                                <option value="HALF_DAY" th:selected="${status == 'HALF_DAY'}">Half Day</option>
+                                <option value="ABSENT" th:selected="${status == 'ABSENT'}">Absent</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-2 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary w-100"><i class="fas fa-filter me-1"></i> Filter</button>
+                            <a th:href="@{/attendance}" class="btn btn-outline-secondary" title="Reset"><i class="fas fa-rotate-right"></i></a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <div class="card shadow-sm">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Date</th>
+                                    <th>Employee</th>
+                                    <th>Branch</th>
+                                    <th>In Time</th>
+                                    <th>Out Time</th>
+                                    <th>Hours</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="att : ${records.content}">
+                                    <td class="ps-4 fw-bold" th:text="${att.attendanceDate}">2026-01-01</td>
+                                    <td>
+                                        <div class="fw-bold" th:text="${att.employeeName}">Employee</div>
+                                        <div class="small text-muted" th:text="${att.employeeCode}">TC-EMP-001</div>
+                                    </td>
+                                    <td th:text="${att.branchName}">Branch</td>
+                                    <td>
+                                        <span th:text="${att.checkInTime != null ? #temporals.format(att.checkInTime, 'HH:mm') : '--:--'}">09:00</span>
+                                        <span th:if="${att.lateMinutes > 0}" class="badge bg-warning text-dark ms-1" th:text="${att.lateMinutes} + 'm Late'">Late</span>
+                                    </td>
+                                    <td th:text="${att.checkOutTime != null ? #temporals.format(att.checkOutTime, 'HH:mm') : '--:--'}">18:00</td>
+                                    <td class="fw-semibold text-primary" th:text="${att.workingHours != null ? att.workingHours + ' hrs' : '-'}">8.0 hrs</td>
+                                    <td>
+                                        <span class="status-badge"
+                                              th:classappend="${att.status == 'PRESENT' ? 'status-active' : (att.status == 'LATE' ? 'bg-warning text-dark' : 'status-inactive')}"
+                                              th:text="${att.status}">PRESENT</span>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(records.content)}">
+                                    <td colspan="7" class="text-center py-5 text-muted">
+                                        <i class="fas fa-calendar-xmark fa-3x mb-3 text-secondary"></i>
+                                        <h5>No Attendance Records</h5>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-white d-flex justify-content-between align-items-center py-3" th:if="${records.totalPages > 1}">
+                    <span class="small text-muted">
+                        Page <strong th:text="${records.pageNumber + 1}">1</strong> of <strong th:text="${records.totalPages}">1</strong>
+                    </span>
+                    <nav>
+                        <ul class="pagination pagination-sm mb-0">
+                            <li class="page-item" th:classappend="${records.first ? 'disabled' : ''}">
+                                <a class="page-link" th:href="@{/attendance(page=${currentPage - 1}, size=${pageSize}, branchId=${branchId}, status=${status})}">Previous</a>
+                            </li>
+                            <li class="page-item" th:classappend="${records.last ? 'disabled' : ''}">
+                                <a class="page-link" th:href="@{/attendance(page=${currentPage + 1}, size=${pageSize}, branchId=${branchId}, status=${status})}">Next</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

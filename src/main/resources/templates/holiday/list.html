@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Holiday Calendar')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="d-flex flex-grow-1">
+    <div th:replace="~{fragments/layout :: sidebar}"></div>
+
+    <main class="main-content">
+        <div class="container-fluid">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h3 class="fw-bold mb-1"><i class="fas fa-umbrella-beach text-primary me-2"></i>Holiday Calendar</h3>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0 small">
+                            <li class="breadcrumb-item"><a th:href="@{/dashboard}">Home</a></li>
+                            <li class="breadcrumb-item active">Holidays</li>
+                        </ol>
+                    </nav>
+                </div>
+                <div>
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createHolidayModal">
+                        <i class="fas fa-plus-circle me-1"></i> Add Holiday
+                    </button>
+                </div>
+            </div>
+
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <!-- Holidays Table -->
+            <div class="card shadow-sm">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Date</th>
+                                    <th>Holiday Name</th>
+                                    <th>Applicability / Scope</th>
+                                    <th>Type</th>
+                                    <th>Description</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="h : ${holidays.content}">
+                                    <td class="ps-4 fw-bold text-primary" th:text="${h.holidayDate}">2026-01-26</td>
+                                    <td class="fw-bold" th:text="${h.holidayName}">Republic Day</td>
+                                    <td th:text="${h.branchName}">All Branches</td>
+                                    <td><span class="badge bg-info text-dark" th:text="${h.holidayType}">NATIONAL</span></td>
+                                    <td class="text-muted small" th:text="${h.description != null ? h.description : '-'}">-</td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(holidays.content)}">
+                                    <td colspan="5" class="text-center py-5 text-muted">
+                                        <i class="fas fa-calendar fa-3x mb-3 text-secondary"></i>
+                                        <h5>No Holidays Configured</h5>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal -->
+            <div class="modal fade" id="createHolidayModal" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title fw-bold">Declare Holiday</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <form th:action="@{/holidays/create}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <div class="modal-body">
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Company</label>
+                                    <select class="form-select" name="companyId" required>
+                                        <option th:each="c : ${companies}" th:value="${c.id}" th:text="${c.name}"></option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Applicable Branch</label>
+                                    <select class="form-select" name="branchId">
+                                        <option value="">All Branches (Company-wide)</option>
+                                        <option th:each="b : ${branches}" th:value="${b.id}" th:text="${b.branchName}"></option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Holiday Date</label>
+                                    <input type="date" class="form-control" name="holidayDate" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Holiday Name</label>
+                                    <input type="text" class="form-control" name="holidayName" placeholder="e.g. Independence Day" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Type</label>
+                                    <select class="form-select" name="holidayType">
+                                        <option value="NATIONAL">National Holiday</option>
+                                        <option value="FESTIVAL">Festival Holiday</option>
+                                        <option value="OPTIONAL">Optional Holiday</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Description</label>
+                                    <textarea class="form-control" name="description" rows="2"></textarea>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                <button type="submit" class="btn btn-primary">Save Holiday</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
