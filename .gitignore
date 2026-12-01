@@ -29,6 +29,10 @@ out/
 ### VS Code ###
 .vscode/
 
+### Resume & Generator Scripts (PRIVATE) ###
+*Resume*.pdf
+generate_resume_pdf.py
+
 ### Environment & Secret Files (CRITICAL SECURITY) ###
 .env
 .env.*

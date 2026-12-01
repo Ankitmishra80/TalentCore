@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Announcements')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="d-flex flex-grow-1">
+    <div th:replace="~{fragments/layout :: sidebar}"></div>
+
+    <main class="main-content">
+        <div class="container-fluid">
+            <!-- Breadcrumbs -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h3 class="fw-bold mb-1"><i class="fas fa-bullhorn text-warning me-2"></i>Corporate Announcements</h3>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0 small">
+                            <li class="breadcrumb-item"><a th:href="@{/dashboard}">Home</a></li>
+                            <li class="breadcrumb-item active">Announcements</li>
+                        </ol>
+                    </nav>
+                </div>
+                <div>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newAnnouncementModal">
+                        <i class="fas fa-plus me-1"></i> New Announcement
+                    </button>
+                </div>
+            </div>
+
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <!-- Announcements List -->
+            <div class="row g-3">
+                <div class="col-md-12" th:each="a : ${announcements.content}">
+                    <div class="card shadow-sm border-0 border-start border-4"
+                         th:classappend="${a.priority == 'URGENT' ? 'border-danger' : (a.priority == 'HIGH' ? 'border-warning' : 'border-info')}">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h5 class="card-title fw-bold text-dark mb-0" th:text="${a.title}">Title</h5>
+                                <div>
+                                    <span class="badge"
+                                          th:classappend="${a.priority == 'URGENT' ? 'bg-danger' : (a.priority == 'HIGH' ? 'bg-warning text-dark' : 'bg-info text-dark')}"
+                                          th:text="${a.priority}">NORMAL</span>
+                                    <span class="badge bg-secondary ms-1" th:text="${a.branchName}">Branch</span>
+                                </div>
+                            </div>
+                            <p class="card-text text-secondary mb-3" th:text="${a.content}">Content</p>
+                            <div class="d-flex justify-content-between text-muted small">
+                                <span><i class="fas fa-user-edit me-1"></i> Posted by: <strong th:text="${a.createdBy}">Author</strong></span>
+                                <span><i class="fas fa-clock me-1"></i> <span th:text="${#temporals.format(a.publishedAt, 'yyyy-MM-dd HH:mm')}">Date</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12 text-center py-5 text-muted" th:if="${#lists.isEmpty(announcements.content)}">
+                    <i class="fas fa-bullhorn fa-3x mb-3 text-muted"></i>
+                    <h5>No active announcements posted yet</h5>
+                </div>
+            </div>
+
+            <!-- Create Modal -->
+            <div class="modal fade" id="newAnnouncementModal" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <form th:action="@{/announcements/create}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <div class="modal-header">
+                                <h5 class="modal-title fw-bold">Publish Announcement</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="mb-3">
+                                    <label class="form-label">Title</label>
+                                    <input type="text" name="title" class="form-control" required/>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Priority</label>
+                                    <select name="priority" class="form-select">
+                                        <option value="NORMAL">Normal</option>
+                                        <option value="HIGH">High</option>
+                                        <option value="URGENT">Urgent</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Content</label>
+                                    <textarea name="content" rows="4" class="form-control" required></textarea>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                <button type="submit" class="btn btn-primary">Publish</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
