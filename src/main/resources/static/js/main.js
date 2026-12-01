@@ -67,26 +67,39 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnCheckOut = document.getElementById('btnCheckOut');
     const punchSelect = document.getElementById('punchEmployeeSelect');
 
+    function getCsrfHeaders() {
+        const headers = { 'Content-Type': 'application/json' };
+        const tokenMeta = document.querySelector('meta[name="_csrf"]');
+        const headerMeta = document.querySelector('meta[name="_csrf_header"]');
+        if (tokenMeta && headerMeta) {
+            headers[headerMeta.getAttribute('content')] = tokenMeta.getAttribute('content');
+        }
+        return headers;
+    }
+
     if (btnCheckIn && punchSelect) {
         btnCheckIn.addEventListener('click', async () => {
             const employeeId = punchSelect.value;
-            if (!employeeId) return;
+            if (!employeeId) {
+                alert('Please select an employee first.');
+                return;
+            }
 
             try {
                 const response = await fetch('/api/v1/attendance/check-in', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ employeeId: employeeId })
+                    headers: getCsrfHeaders(),
+                    body: JSON.stringify({ employeeId: Number(employeeId) })
                 });
                 const res = await response.json();
                 if (response.ok) {
                     alert('Check-in recorded: ' + res.message);
                     window.location.reload();
                 } else {
-                    alert('Error: ' + res.message);
+                    alert('Error: ' + (res.message || 'Check-in failed'));
                 }
             } catch (err) {
-                alert('Request failed');
+                alert('Request failed: ' + err.message);
             }
         });
     }
@@ -94,13 +107,16 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnCheckOut && punchSelect) {
         btnCheckOut.addEventListener('click', async () => {
             const employeeId = punchSelect.value;
-            if (!employeeId) return;
+            if (!employeeId) {
+                alert('Please select an employee first.');
+                return;
+            }
 
             try {
                 const response = await fetch('/api/v1/attendance/check-out', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ employeeId: employeeId })
+                    headers: getCsrfHeaders(),
+                    body: JSON.stringify({ employeeId: Number(employeeId) })
                 });
                 const res = await response.json();
                 if (response.ok) {

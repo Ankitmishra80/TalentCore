@@ -33,11 +33,11 @@ VALUES
 (3, 'ROLE_EMPLOYEE', 'Standard Employee Portal User')
 ON DUPLICATE KEY UPDATE description=VALUES(description);
 
--- Admin password is: Admin@123 (BCrypt hash)
+-- Admin password is: Admin@123, HR password is: Hr@123 (BCrypt hashes)
 INSERT INTO users (id, company_id, username, email, password_hash, full_name, is_active)
 VALUES 
-(1, 1, 'admin', 'admin@talentcore.local', '$2a$10$wK1V.E03jLwYxZk3p5K.8e8O/qRz1ZJm8Yd7X.U6QZ6Bv9kX9rV8m', 'TalentCore Administrator', 1),
-(2, 1, 'hr_admin', 'hr@talentcore.local', '$2a$10$wK1V.E03jLwYxZk3p5K.8e8O/qRz1ZJm8Yd7X.U6QZ6Bv9kX9rV8m', 'HR Operations Manager', 1)
+(1, 1, 'admin', 'admin@talentcore.local', '$2b$10$jrhfxQE53oTJCpvp8H2gTuHM2jcsPVLYksAWueWC0vnZq8RkEArP.', 'TalentCore Administrator', 1),
+(2, 1, 'hr_admin', 'hr@talentcore.local', '$2b$10$rMfD768ditrnPZJd6gqoP.vVG6p5OxQfZhQC9F0cnbChRM5fbNJhy', 'HR Operations Manager', 1)
 ON DUPLICATE KEY UPDATE full_name=VALUES(full_name);
 
 INSERT INTO user_roles (user_id, role_id)

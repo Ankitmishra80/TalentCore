@@ -40,6 +40,7 @@
                         <div class="col-md-5 d-flex gap-2 justify-content-end">
                             <div class="input-group" style="max-width: 250px;">
                                 <select class="form-select form-select-sm" id="punchEmployeeSelect">
+                                    <option value="">-- Select Employee --</option>
                                     <option th:each="e : ${employees}" th:value="${e.id}" th:text="${e.fullName} + ' (' + ${e.employeeCode} + ')'"></option>
                                 </select>
                             </div>

@@ -19,9 +19,9 @@ VALUES
 ON DUPLICATE KEY UPDATE role_id=VALUES(role_id);
 
 -- 2. Enhance Users table for account status and last login
-ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMP NULL;
-ALTER TABLE users ADD COLUMN IF NOT EXISTS account_status VARCHAR(50) NOT NULL DEFAULT 'ACTIVE';
-ALTER TABLE users ADD COLUMN IF NOT EXISTS employee_id BIGINT NULL;
+ALTER TABLE users ADD COLUMN last_login_at TIMESTAMP NULL;
+ALTER TABLE users ADD COLUMN account_status VARCHAR(50) NOT NULL DEFAULT 'ACTIVE';
+ALTER TABLE users ADD COLUMN employee_id BIGINT NULL;
 
 -- 3. Notifications Table
 CREATE TABLE IF NOT EXISTS notifications (
