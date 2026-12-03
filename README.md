@@ -15,6 +15,29 @@ TalentCore is a modern, enterprise-grade Human Resource Management System (HRMS)
 
 ---
 
+## Screenshots
+
+| Executive Dashboard | Employee Directory |
+| :---: | :---: |
+| ![Executive Dashboard](docs/screenshots/dashboard.png) | ![Employee Directory](docs/screenshots/employees.png) |
+| *Real-time metrics and quick operational shortcuts* | *Multi-filter employee directory and branch mapping* |
+
+| Company Management | Branch Management |
+| :---: | :---: |
+| ![Company Management](docs/screenshots/companies.png) | ![Branch Management](docs/screenshots/branches.png) |
+| *Corporate entities with search and status filters* | *Branch locations mapped to parent companies* |
+
+<details>
+<summary>View More Screens (Add Company, Departments, Designations)</summary>
+
+| Add Company Form | Department Management | Designation Management |
+| :---: | :---: | :---: |
+| ![Add Company](docs/screenshots/company-create.png) | ![Departments](docs/screenshots/departments.png) | ![Designations](docs/screenshots/designations.png) |
+
+</details>
+
+---
+
 ## Implemented Modules
 
 ### 1. Master Data Management
